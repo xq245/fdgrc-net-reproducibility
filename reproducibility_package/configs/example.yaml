@@ -1,0 +1,49 @@
+data:
+  source_product: "Copernicus Marine GLORYS12V1 GLOBAL_MULTIYEAR_PHY_001_030"
+  input_variables:
+    - temperature
+    - salinity
+  target_variable: sound_speed
+  history_days: 60
+  depth_levels: 40
+  spatial_size:
+    latitude: 49
+    longitude: 49
+  channels:
+    - normalized_sound_speed
+    - valid_ocean_mask
+
+model:
+  backbone:
+    name: ConvLSTM60dBackbone
+    encoder_channels: 16
+    hidden_channels: 16
+    num_layers: 1
+    kernel_size: 3
+    detach_interval: 30
+  fdgrc_residual_corrector:
+    hidden_channels: 24
+  dynamic_mask:
+    tau: 0.4
+    gamma: 1.0
+    smoothing_sigma_levels: 1.0
+    search_min_m: null
+    search_max_m: null
+
+training_example:
+  batch_size: 2
+  max_epochs: 30
+  optimizer: AdamW
+  learning_rate: 0.0001
+  weight_decay: 0.00001
+  gradient_clip_norm: 1.0
+  validation_metric: masked_validation_loss
+
+evaluation_example:
+  batch_size: 1
+  metrics:
+    - overall_rmse
+    - overall_mae
+    - upper_300m_rmse
+    - below_300m_rmse
+
